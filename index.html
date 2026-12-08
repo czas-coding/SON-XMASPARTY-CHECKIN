@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Door Attendance — Mapúa School of Nursing Christmas Party 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060F1D',
+              900: '#0B192C',
+              800: '#132A4A',
+              700: '#1E3E62',
+              600: '#2A5280'
+            },
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF6EE',
+              200: '#F3EAD8',
+              300: '#E6D7BC'
+            },
+            gold: {
+              400: '#E5C453',
+              500: '#D4AF37',
+              600: '#B59224'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-cream-100 text-navy-900 font-sans antialiased min-h-screen pb-16">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-navy-900 text-white border-b-2 border-gold-500/60 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full bg-cream-100 text-navy-900 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-door-open text-navy-800"></i>
+        </span>
+        <div>
+          <h1 class="font-serif text-lg sm:text-xl font-bold leading-tight">
+            Day-Of Check-In Roster
+          </h1>
+          <p class="text-[11px] uppercase tracking-widest text-cream-200/80">
+            Mapúa School of Nursing &bull; Dec 18, 2026
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input id="officer-input" type="text" placeholder="Officer initials..."
+               class="w-36 sm:w-44 px-3 py-1.5 rounded-xl bg-navy-800 border border-navy-700 text-xs text-white placeholder-cream-200/50 focus:outline-none focus:ring-2 focus:ring-gold-400" />
+        <button id="sync-btn" type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cream-100 hover:bg-white text-navy-900 font-semibold text-xs transition cursor-pointer">
+          <i id="sync-icon" class="fa-solid fa-rotate-right"></i>
+          <span>Sync Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
+
+    <!-- Live Counters -->
+    <section class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-navy-600 block">Got In</span>
+        <span id="count-in" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-0.5 block">0</span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-navy-600 block">RSVP / Listed</span>
+        <span id="count-total" class="text-2xl sm:text-3xl font-bold text-navy-900 mt-0.5 block">0</span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-navy-600 block">Not Yet In</span>
+        <span id="count-pending" class="text-2xl sm:text-3xl font-bold text-navy-700 mt-0.5 block">0</span>
+      </div>
+    </section>
+
+    <!-- Year Level Tabs & Section Tabs -->
+    <section class="bg-white rounded-2xl p-4 border border-cream-300 shadow-sm space-y-3">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-navy-600 mb-2">Year Level</div>
+        <div id="year-tabs" class="flex flex-wrap gap-1.5" role="tablist" aria-label="Year Level Tabs"></div>
+      </div>
+      <div class="pt-2.5 border-t border-cream-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-navy-600">Section</span>
+          <span id="tab-summary" class="text-xs font-semibold text-navy-700"></span>
+        </div>
+        <div id="section-tabs" class="flex flex-wrap gap-1.5" role="tablist" aria-label="Section Tabs"></div>
+      </div>
+    </section>
+
+    <!-- Search & Arrival Filter -->
+    <section class="bg-white rounded-2xl p-3.5 border border-cream-300 shadow-sm flex flex-col sm:flex-row gap-2.5">
+      <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-600/60 text-xs"></i>
+        <input id="search-input" type="text" placeholder="Search name in active tab..."
+               class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+      </div>
+      <div class="flex gap-1.5">
+        <button type="button" data-filter="ALL" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">All</button>
+        <button type="button" data-filter="PENDING" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">Not In</button>
+        <button type="button" data-filter="IN" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">Got In</button>
+      </div>
+    </section>
+
+    <!-- Status Banner -->
+    <div id="status-banner" class="hidden rounded-xl px-4 py-2.5 text-xs font-medium border"></div>
+
+    <!-- Attendee List -->
+    <section id="roster-list" class="space-y-2.5"></section>
+
+    <!-- Add Walk-In Attendee -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 border border-cream-300 shadow-sm">
+      <h2 class="font-serif text-lg font-bold text-navy-900">Walk-In Entry</h2>
+      <p class="text-xs text-navy-600 mt-0.5 mb-4">
+        For attendees who didn't submit the RSVP form beforehand. Logs directly to the <code class="bg-cream-200 px-1.5 py-0.5 rounded">CheckIn</code> tab.
+      </p>
+      <form id="walkin-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <input id="walkin-name" type="text" required placeholder="Full Name"
+               class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        <select id="walkin-section" required
+                class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800">
+          <option value="" disabled selected>Select Section...</option>
+          <option value="1 - CON24">1 - CON24</option>
+          <option value="1 - CON25">1 - CON25</option>
+          <option value="1 - CON26">1 - CON26</option>
+          <option value="2 - CON33">2 - CON33</option>
+          <option value="2 - CON34">2 - CON34</option>
+          <option value="2 - CON35">2 - CON35</option>
+          <option value="3 - CON13">3 - CON13</option>
+          <option value="3 - CON14">3 - CON14</option>
+          <option value="4 - CON13">4 - CON13</option>
+          <option value="OTHER">Other</option>
+        </select>
+        <button type="submit"
+                class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition cursor-pointer">
+          <i class="fa-solid fa-user-plus mr-1.5"></i>Check In
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCOrgFJ60dm9hijRNp3RAfFUiYT3w9BnyyHMsOLeQunHEcVDOpq8SpdZVQwsPdAkDQoQ/exec';
+      const CACHE_KEY = 'mapua_son_door_checkin_v1';
+
+      const YEAR_SECTIONS = {
+        ALL: ['ALL'],
+        '1st Year': ['1 - CON24', '1 - CON25', '1 - CON26'],
+        '2nd Year': ['2 - CON33', '2 - CON34', '2 - CON35'],
+        '3rd Year': ['3 - CON13', '3 - CON14'],
+        '4th Year': ['4 - CON13'],
+        'Other': ['OTHER']
+      };
+
+      const ALL_KNOWN_SECTIONS = [
+        '1 - CON24', '1 - CON25', '1 - CON26',
+        '2 - CON33', '2 - CON34', '2 - CON35',
+        '3 - CON13', '3 - CON14', '4 - CON13'
+      ];
+
+      let roster = [];
+      let activeYear = 'ALL';
+      let activeSection = 'ALL';
+      let arrivalFilter = 'ALL';
+      let isSyncing = false;
+
+      const yearTabsEl = document.getElementById('year-tabs');
+      const sectionTabsEl = document.getElementById('section-tabs');
+      const tabSummaryEl = document.getElementById('tab-summary');
+      const rosterListEl = document.getElementById('roster-list');
+      const searchInput = document.getElementById('search-input');
+      const syncBtn = document.getElementById('sync-btn');
+      const syncIcon = document.getElementById('sync-icon');
+      const statusBanner = document.getElementById('status-banner');
+      const officerInput = document.getElementById('officer-input');
+
+      function normalizeSection(raw) {
+        const cleaned = String(raw || '').trim().toUpperCase();
+        if (!cleaned) return 'OTHER';
+        const compact = cleaned.replace(/[\s\-_]+/g, '');
+        const match = compact.match(/^([1-4])CON(\d{2})$/);
+        if (match) {
+          const candidate = `${match[1]} - CON${match[2]}`;
+          if (ALL_KNOWN_SECTIONS.includes(candidate)) return candidate;
+        }
+        return 'OTHER';
+      }
+
+      function makeKey(name, section) {
+        return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ') +
+          '||' +
+          String(section || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+      }
+
+      function manilaNow() {
+        try {
+          return new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Manila',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          });
+        } catch (_) {
+          return new Date().toLocaleTimeString();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showBanner(msg, tone) {
+        if (!msg) {
+          statusBanner.classList.add('hidden');
+          return;
+        }
+        statusBanner.textContent = msg;
+        statusBanner.className = 'rounded-xl px-4 py-2.5 text-xs font-medium border block ' + (
+          tone === 'err'
+            ? 'bg-rose-50 border-rose-200 text-rose-800'
+            : 'bg-cream-50 border-cream-300 text-navy-800'
+        );
+      }
+
+      function saveCache() {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(roster));
+        } catch (_) {}
+      }
+
+      function loadCache() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
+          if (Array.isArray(raw) && raw.length > 0) roster = raw;
+        } catch (_) {}
+      }
+
+      function countBySection(secKey) {
+        const matches = roster.filter(p => normalizeSection(p.section) === secKey);
+        const inside = matches.filter(p => p.checkedIn).length;
+        return { total: matches.length, inside };
+      }
+
+      function renderTabs() {
+        const years = Object.keys(YEAR_SECTIONS);
+        yearTabsEl.innerHTML = years.map(yr => {
+          const isActive = yr === activeYear;
+          const label = yr === 'ALL' ? 'All Years' : yr;
+          return `
+            <button type="button" data-year="${escapeHtml(yr)}"
+                    class="year-tab px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      isActive
+                        ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
+                        : 'bg-cream-50 text-navy-800 border-cream-300 hover:bg-cream-200'
+                    }">
+              ${escapeHtml(label)}
+            </button>
+          `;
+        }).join('');
+
+        const availableSections = activeYear === 'ALL'
+          ? ['ALL', ...ALL_KNOWN_SECTIONS, 'OTHER']
+          : ['ALL', ...YEAR_SECTIONS[activeYear]];
+
+        sectionTabsEl.innerHTML = availableSections.map(sec => {
+          const isActive = sec === activeSection;
+          const label = sec === 'ALL'
+            ? (activeYear === 'ALL' ? 'All Sections' : `All ${activeYear}`)
+            : (sec === 'OTHER' ? 'Other' : sec);
+          const counts = sec === 'ALL'
+            ? null
+            : countBySection(sec);
+
+          return `
+            <button type="button" data-sec="${escapeHtml(sec)}"
+                    class="sec-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      isActive
+                        ? 'bg-navy-800 text-cream-100 border-gold-500 shadow-sm'
+                        : 'bg-white text-navy-900 border-cream-300 hover:bg-cream-100'
+                    }">
+              <span>${escapeHtml(label)}</span>
+              ${counts ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
+                isActive ? 'bg-navy-950/60 text-gold-400' : 'bg-cream-200 text-navy-700'
+              }">${counts.inside}/${counts.total}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === arrivalFilter;
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition ' + (
+            active
+              ? 'bg-navy-900 text-white border-navy-900'
+              : 'bg-cream-50 text-navy-800 border-cream-300 hover:bg-cream-200'
+          );
+        });
+      }
+
+      function getScopedList() {
+        return roster.filter(p => {
+          const norm = normalizeSection(p.section);
+          if (activeSection !== 'ALL' && norm !== activeSection) return false;
+          if (activeSection === 'ALL' && activeYear !== 'ALL') {
+            if (!YEAR_SECTIONS[activeYear].includes(norm)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderRoster() {
+        const scoped = getScopedList();
+        const insideCount = scoped.filter(p => p.checkedIn).length;
+        document.getElementById('count-in').textContent = insideCount;
+        document.getElementById('count-total').textContent = scoped.length;
+        document.getElementById('count-pending').textContent = scoped.length - insideCount;
+
+        const scopeLabel = activeSection !== 'ALL'
+          ? (activeSection === 'OTHER' ? 'Other Sections' : activeSection)
+          : (activeYear === 'ALL' ? 'All Sections' : activeYear);
+        tabSummaryEl.textContent = `${scopeLabel}: ${insideCount} of ${scoped.length} inside`;
+
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const filtered = scoped.filter(p => {
+          if (arrivalFilter === 'IN' && !p.checkedIn) return false;
+          if (arrivalFilter === 'PENDING' && p.checkedIn) return false;
+          if (q) {
+            const hay = `${p.name} ${p.section} ${p.rsvpStatus}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          rosterListEl.innerHTML = `
+            <div class="bg-white rounded-2xl p-10 text-center border border-cream-300">
+              <p class="font-semibold text-navy-900 text-sm">No matching names in this view.</p>
+              <p class="text-xs text-navy-600 mt-1">Switch year/section tabs or add a walk-in below.</p>
+            </div>
+          `;
+          return;
+        }
+
+        rosterListEl.innerHTML = filtered.map(person => {
+          const isIn = Boolean(person.checkedIn);
+          const hasAllergy = person.dietary && person.dietary.toLowerCase() !== 'none';
+          const statusLower = String(person.rsvpStatus || '').toLowerCase();
+          const rsvpBadge = person.walkIn
+            ? 'bg-purple-100 text-purple-800 border-purple-200'
+            : statusLower.includes('sure')
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : statusLower.includes('unsure')
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-cream-200 text-navy-700 border-cream-300';
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border transition flex items-center justify-between gap-3 ${
+              isIn ? 'border-emerald-400 bg-emerald-50/30' : 'border-cream-300'
+            }">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-navy-900 text-sm sm:text-base">${escapeHtml(person.name)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-cream-100 border border-cream-300 text-[11px] font-semibold text-navy-800">
+                    ${escapeHtml(person.section || normalizeSection(person.section))}
+                  </span>
+                  ${person.rsvpStatus ? `
+                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-medium ${rsvpBadge}">
+                      ${escapeHtml(person.rsvpStatus)}
+                    </span>
+                  ` : ''}
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-600">
+                  ${isIn
+                    ? `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Got in${person.checkInTime ? ` &bull; ${escapeHtml(person.checkInTime)}` : ''}${person.checkedBy ? ` (${escapeHtml(person.checkedBy)})` : ''}</span>`
+                    : `<span>Not checked in yet</span>`
+                  }
+                  ${hasAllergy ? `<span class="text-amber-800 font-medium"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Diet: ${escapeHtml(person.dietary)}</span>` : ''}
+                </div>
+              </div>
+
+              <button type="button" data-key="${escapeHtml(person.key)}"
+                      class="toggle-btn shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer ${
+                        isIn
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                          : 'bg-navy-900 hover:bg-navy-800 text-cream-100'
+                      }">
+                ${isIn ? '<i class="fa-solid fa-check mr-1"></i>Inside' : 'Mark In'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function syncFromSheet() {
+        if (isSyncing) return;
+        isSyncing = true;
+        syncIcon.classList.add('fa-spin');
+        try {
+          const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+          const res = await fetch(`${APPS_SCRIPT_URL}${sep}action=checkinRoster&t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.status === 'success' && Array.isArray(data.participants)) {
+            roster = data.participants;
+            saveCache();
+            showBanner('', '');
+            renderTabs();
+            renderRoster();
+          } else {
+            throw new Error(data && data.message ? data.message : 'Unexpected response');
+          }
+        } catch (err) {
+          console.error(err);
+          showBanner('Could not reach Apps Script—showing local cache. Check that your script is deployed with access set to Anyone.', 'err');
+        } finally {
+          isSyncing = false;
+          syncIcon.classList.remove('fa-spin');
+        }
+      }
+
+      async function pushToggle(person) {
+        const payload = {
+          action: 'toggleCheckin',
+          name: person.name,
+          section: person.section,
+          checkedIn: person.checkedIn,
+          checkInTime: person.checkInTime,
+          walkIn: Boolean(person.walkIn),
+          checkedBy: (officerInput.value || '').trim()
+        };
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.error(err);
+          showBanner('Saved on screen, but network push failed—tap Sync Sheet once connection returns.', 'err');
+        }
+      }
+
+      yearTabsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.year-tab');
+        if (!btn) return;
+        activeYear = btn.dataset.year;
+        activeSection = 'ALL';
+        renderTabs();
+        renderRoster();
+      });
+
+      sectionTabsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sec-tab');
+        if (!btn) return;
+        activeSection = btn.dataset.sec;
+        renderTabs();
+        renderRoster();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          arrivalFilter = btn.dataset.filter;
+          renderTabs();
+          renderRoster();
+        });
+      });
+
+      searchInput.addEventListener('input', renderRoster);
+      syncBtn.addEventListener('click', syncFromSheet);
+
+      rosterListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.toggle-btn');
+        if (!btn) return;
+        const person = roster.find(p => p.key === btn.dataset.key);
+        if (!person) return;
+
+        person.checkedIn = !person.checkedIn;
+        person.checkInTime = person.checkedIn ? manilaNow() : '';
+        person.checkedBy = person.checkedIn ? (officerInput.value || '').trim() : '';
+        saveCache();
+        renderTabs();
+        renderRoster();
+        pushToggle(person);
+      });
+
+      document.getElementById('walkin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('walkin-name');
+        const secEl = document.getElementById('walkin-section');
+        const name = (nameEl.value || '').trim();
+        const section = (secEl.value || '').trim();
+        if (!name || !section) return;
+
+        const key = makeKey(name, section);
+        let person = roster.find(p => p.key === key);
+        if (!person) {
+          person = {
+            key,
+            name,
+            section,
+            rsvpStatus: 'Walk-in',
+            dietary: 'None',
+            walkIn: true
+          };
+          roster.push(person);
+          roster.sort((a, b) => a.name.localeCompare(b.name));
+        }
+        person.checkedIn = true;
+        person.checkInTime = manilaNow();
+        person.checkedBy = (officerInput.value || '').trim();
+
+        saveCache();
+        nameEl.value = '';
+        renderTabs();
+        renderRoster();
+        pushToggle(person);
+      });
+
+      loadCache();
+      renderTabs();
+      renderRoster();
+      syncFromSheet();
+      setInterval(syncFromSheet, 10000);
+    })();
+  </script>
+</body>
+</html>
