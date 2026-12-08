@@ -61,9 +61,14 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="https://czas-coding.github.io/SON-RSVP/#rsvp-section" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-600 text-cream-100 font-semibold text-xs transition">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-gold-400"></i>
+          <span>RSVP Form</span>
+        </a>
         <input id="officer-input" type="text" placeholder="Officer initials..."
-               class="w-36 sm:w-44 px-3 py-1.5 rounded-xl bg-navy-800 border border-navy-700 text-xs text-white placeholder-cream-200/50 focus:outline-none focus:ring-2 focus:ring-gold-400" />
+               class="w-32 sm:w-40 px-3 py-1.5 rounded-xl bg-navy-800 border border-navy-700 text-xs text-white placeholder-cream-200/50 focus:outline-none focus:ring-2 focus:ring-gold-400" />
         <button id="sync-btn" type="button"
                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cream-100 hover:bg-white text-navy-900 font-semibold text-xs transition cursor-pointer">
           <i id="sync-icon" class="fa-solid fa-rotate-right"></i>
@@ -162,8 +167,8 @@
     (function () {
       'use strict';
 
-      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHqPnqL_sgzNhiEnUcxci_g40KDwVz6aGhf4QVH7LzfsmOpFk-I62pgxGA9R2QuIwE6g/exec';
-      const CACHE_KEY = 'mapua_son_door_checkin_v1';
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2p-UXiLSapEiOCq6b_ZGngwTLvyYeb2Lk-bhmqqghEptFCEC6pLNLezd-Xm_oPFjWdg/exec';
+      const CACHE_KEY = 'mapua_son_door_checkin_v2';
 
       const YEAR_SECTIONS = {
         ALL: ['ALL'],
@@ -448,6 +453,7 @@
       async function pushToggle(person) {
         const payload = {
           action: 'toggleCheckin',
+          key: person.key,
           name: person.name,
           section: person.section,
           checkedIn: person.checkedIn,
